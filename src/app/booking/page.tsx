@@ -1,73 +1,97 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
-import { useAppStore } from "@/lib/store";
-import { Calendar as CalendarIcon, Clock, CheckCircle, ArrowRight, Sparkles, MapPin } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, CheckCircle, ArrowRight, Sparkles, MapPin, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc, collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 export default function BookingPage() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [lastBookingId, setLastBookingId] = useState<string | null>(null);
   
   const router = useRouter();
-  const store = useAppStore();
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
   const { toast } = useToast();
 
-  useEffect(() => {
-    const u = store.getUser();
-    if (!u) {
-      router.push("/register");
-    } else {
-      setUser(u);
-    }
-  }, []);
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, "users", user.uid);
+  }, [db, user]);
 
-  // Slots from 3 PM (15:00) to 2 AM (02:00 next day)
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userDocRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/register");
+    }
+  }, [user, isUserLoading, router]);
+
   const timeSlots = [
     "03:00 PM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM", 
     "08:00 PM", "09:00 PM", "10:00 PM", "11:00 PM", "12:00 AM", 
     "01:00 AM", "02:00 AM"
   ];
 
-  const handleBooking = () => {
-    if (!selectedDate || !selectedSlot) {
+  const handleBooking = async () => {
+    if (!selectedDate || !selectedSlot || !user || !userData) {
       toast({
         variant: "destructive",
         title: "خطأ في الحجز",
-        description: "يرجى اختيار التاريخ والوقت المفضل.",
+        description: "يرجى اختيار التاريخ والوقت المفضل والتأكد من بيانات ملفك الشخصي.",
       });
       return;
     }
 
     setIsBooking(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      const bookingId = Math.random().toString(36).substring(2, 9).toUpperCase();
-      store.addBooking({
-        id: bookingId,
-        userId: user.name,
-        date: selectedDate.toLocaleDateString(),
+    try {
+      const appointmentsRef = collection(db, "users", user.uid, "appointments");
+      const newAppointment = {
+        userId: user.uid,
+        serviceLocationId: "default", // Assuming default for now
+        appointmentDateTime: selectedDate.toISOString(),
         timeSlot: selectedSlot,
-        status: 'confirmed'
-      });
-      
-      setIsBooking(false);
+        carModelUsed: userData.carModel || "Unspecified",
+        status: 'pending',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      const docRef = await addDoc(appointmentsRef, newAppointment);
+      setLastBookingId(docRef.id.substring(0, 8).toUpperCase());
       setIsSuccess(true);
       toast({
         title: "تم الحجز بنجاح",
-        description: `رقم الحجز الخاص بك هو ${bookingId}`,
+        description: `سيتم التواصل معك لتأكيد الموعد.`,
       });
-    }, 1500);
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "فشل الحجز",
+        description: error.message || "حدث خطأ أثناء محاولة الحجز.",
+      });
+    } finally {
+      setIsBooking(false);
+    }
   };
+
+  if (isUserLoading || isUserDataLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (isSuccess) {
     return (
@@ -83,7 +107,7 @@ export default function BookingPage() {
           <div className="p-4 bg-primary/5 rounded-2xl space-y-2 text-right">
              <div className="flex justify-between font-bold border-b border-primary/10 pb-2">
                 <span>رقم الحجز:</span>
-                <span className="text-primary font-mono tracking-widest">{store.getBookings().at(-1)?.id}</span>
+                <span className="text-primary font-mono tracking-widest">{lastBookingId}</span>
              </div>
              <div className="flex justify-between pt-2">
                 <span>التاريخ:</span>
@@ -92,10 +116,6 @@ export default function BookingPage() {
              <div className="flex justify-between">
                 <span>الوقت:</span>
                 <span>{selectedSlot}</span>
-             </div>
-             <div className="flex justify-between">
-                <span>الموقع:</span>
-                <span>{user?.location}</span>
              </div>
           </div>
           <Button onClick={() => router.push("/")} className="w-full h-14 rounded-xl text-lg font-bold bg-primary shadow-lg shadow-primary/20">
@@ -163,8 +183,7 @@ export default function BookingPage() {
                   </div>
                   <div>
                      <h3 className="font-bold text-lg text-primary">ملخص الطلب</h3>
-                     <p className="text-muted-foreground">غسيل شامل لسيارة {user?.carModel}</p>
-                     <p className="text-xs flex items-center gap-1 mt-1 text-muted-foreground"><MapPin className="w-3 h-3" /> {user?.location}</p>
+                     <p className="text-muted-foreground">غسيل شامل لسيارة {userData?.carModel}</p>
                   </div>
                </div>
             </CardContent>
@@ -174,7 +193,7 @@ export default function BookingPage() {
                 disabled={isBooking || !selectedSlot} 
                 className="w-full h-16 text-xl font-bold bg-primary hover:bg-primary/90 rounded-2xl shadow-xl shadow-primary/20"
                >
-                 {isBooking ? "جاري الحجز..." : "تأكيد الحجز الآن"}
+                 {isBooking ? <Loader2 className="animate-spin" /> : "تأكيد الحجز الآن"}
                </Button>
             </CardFooter>
           </Card>

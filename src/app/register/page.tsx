@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,13 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Loader2, Car, MapPin, User, Phone, Lock, AlertTriangle } from "lucide-react";
-import { useAppStore } from "@/lib/store";
+import { Loader2, Car, MapPin, User, Phone, Lock, AlertTriangle, Mail } from "lucide-react";
 import { validateLocation } from "@/ai/flows/ai-location-validation";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth, useFirestore } from "@/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const registerSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون أكثر من حرفين"),
+  email: z.string().email("يرجى إدخال بريد إلكتروني صحيح"),
   password: z.string().min(6, "كلمة المرور يجب أن تكون 6 أحرف على الأقل"),
   phone: z.string().regex(/^\d{10,14}$/, "يرجى إدخال رقم هاتف صحيح"),
   carModel: z.string().min(2, "يرجى تحديد موديل السيارة"),
@@ -29,8 +33,9 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [locationStatus, setLocationStatus] = useState<{ isValid: boolean; suggested?: string; reasoning?: string } | null>(null);
   const router = useRouter();
-  const store = useAppStore();
   const { toast } = useToast();
+  const auth = useAuth();
+  const db = useFirestore();
 
   const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -64,7 +69,7 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterValues) => {
     setIsLoading(true);
     
-    // Final check for location if not already done or if invalid
+    // Final check for location
     if (!locationStatus?.isValid) {
       const result = await validateLocation({ location: data.location });
       if (!result.isValid) {
@@ -83,21 +88,53 @@ export default function RegisterPage() {
       }
     }
 
-    // Success - save user
-    store.setUser({
-      name: data.name,
-      phone: data.phone,
-      carModel: data.carModel,
-      location: data.location,
-    });
+    try {
+      // 1. Create Auth User
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
 
-    toast({
-      title: "تم التسجيل بنجاح",
-      description: "مرحباً بك في برق لغسيل السيارات!",
-    });
+      // 2. Create Firestore User Profile
+      const userDocRef = doc(db, "users", user.uid);
+      const userData = {
+        id: user.uid,
+        authId: user.uid,
+        fullName: data.name,
+        email: data.email,
+        phoneNumber: data.phone,
+        carModel: data.carModel,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
 
-    router.push("/booking");
-    setIsLoading(false);
+      await setDoc(userDocRef, userData);
+
+      // 3. Create initial location
+      const locationDocRef = doc(db, "users", user.uid, "locations", "default");
+      await setDoc(locationDocRef, {
+        id: "default",
+        userId: user.uid,
+        addressText: data.location,
+        verifiedByAI: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      toast({
+        title: "تم التسجيل بنجاح",
+        description: "مرحباً بك في برق لغسيل السيارات!",
+      });
+
+      router.push("/booking");
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "خطأ في التسجيل",
+        description: error.message || "حدث خطأ غير متوقع",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -116,6 +153,12 @@ export default function RegisterPage() {
               <Label htmlFor="name" className="flex items-center gap-2"><User className="w-4 h-4 text-primary" /> الاسم بالكامل</Label>
               <Input id="name" {...register("name")} className="rounded-xl h-12" placeholder="أدخل اسمك" />
               {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-primary" /> البريد الإلكتروني</Label>
+              <Input id="email" type="email" {...register("email")} className="rounded-xl h-12" placeholder="example@mail.com" />
+              {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-2">

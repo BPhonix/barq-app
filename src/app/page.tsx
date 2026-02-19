@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -7,19 +6,12 @@ import { Car, MapPin, Calendar, CheckCircle2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { useEffect, useState } from "react";
-import { useAppStore } from "@/lib/store";
+import { useUser } from "@/firebase";
 
 export default function Home() {
-  const store = useAppStore();
-  const [user, setUser] = useState<any>(null);
-
-  useEffect(() => {
-    setUser(store.getUser());
-  }, []);
+  const { user, isUserLoading } = useUser();
 
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-car');
-  const logoImage = PlaceHolderImages.find(img => img.id === 'logo');
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -31,18 +23,20 @@ export default function Home() {
           <span className="text-2xl font-bold tracking-tight text-primary">BARQ</span>
         </div>
         <div>
-          {user ? (
-            <Link href="/profile">
-              <Button variant="ghost" className="rounded-full text-primary font-bold">
-                {user.name}
-              </Button>
-            </Link>
-          ) : (
-            <Link href="/register">
-              <Button variant="default" className="rounded-full bg-primary hover:bg-primary/90">
-                تسجيل
-              </Button>
-            </Link>
+          {!isUserLoading && (
+            user ? (
+              <Link href="/profile">
+                <Button variant="ghost" className="rounded-full text-primary font-bold">
+                  {user.displayName || user.email}
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/register">
+                <Button variant="default" className="rounded-full bg-primary hover:bg-primary/90">
+                  تسجيل
+                </Button>
+              </Link>
+            )
           )}
         </div>
       </header>
@@ -56,6 +50,7 @@ export default function Home() {
               fill 
               className="object-cover opacity-20"
               priority
+              data-ai-hint="clean car"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background"></div>
           </div>
