@@ -5,26 +5,27 @@
 
 @layer base {
   :root {
-    --background: 191 50% 94%;
-    --foreground: 200 50% 10%;
+    /* تم تحديث الألوان لتناسب شعار برق - أزرق غامق للهوية، وأصفر للبرق كـ accent */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 200 50% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 200 50% 10%;
-    --primary: 198 75% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 166 58% 69%;
-    --secondary-foreground: 200 50% 10%;
-    --muted: 191 30% 90%;
-    --muted-foreground: 200 20% 40%;
-    --accent: 166 58% 69%;
-    --accent-foreground: 200 50% 10%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%; /* أزرق برق الأساسي */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 45 93% 47%; /* أصفر البرق المقتبس من الشعار */
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 90%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 45 93% 47%;
+    --accent-foreground: 222 47% 11%;
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 198 30% 85%;
-    --input: 198 30% 85%;
-    --ring: 198 75% 52%;
-    --radius: 1rem;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 1.5rem;
   }
 }
 
@@ -33,16 +34,22 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
 }
 
 .round-aesthetic {
-  border-radius: 2rem;
+  border-radius: 2.5rem;
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* تحسين تجربة القراءة للنصوص العربية */
+h1, h2, h3, h4, h5, h6 {
+  @apply tracking-tight;
+  line-height: 1.2;
 }
