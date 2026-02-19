@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import { MapPin, Calendar, CheckCircle2, Zap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -19,14 +19,18 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <header className="p-4 md:px-8 flex justify-between items-center bg-white border-b sticky top-0 z-50">
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 overflow-hidden rounded-lg">
-            <Image 
-              src={logoImage?.imageUrl || ""} 
-              alt="Logo" 
-              fill
-              className="object-cover"
-              data-ai-hint="car wash logo"
-            />
+          <div className="relative w-10 h-10 overflow-hidden rounded-lg bg-primary/10 flex items-center justify-center">
+            {logoImage?.imageUrl ? (
+              <Image 
+                src={logoImage.imageUrl} 
+                alt="Logo" 
+                fill
+                className="object-cover"
+                data-ai-hint="car icon"
+              />
+            ) : (
+              <Zap className="text-primary w-6 h-6" />
+            )}
           </div>
           <span className="text-xl font-bold text-primary">برق لغسيل السيارات</span>
         </div>
@@ -38,7 +42,7 @@ export default function Home() {
               </Link>
             ) : (
               <Link href="/register">
-                <Button className="rounded-full">ابدأ الآن</Button>
+                <Button className="rounded-full px-6">ابدأ الآن</Button>
               </Link>
             )
           )}
@@ -46,16 +50,19 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="relative py-20 md:py-32 flex items-center justify-center text-center px-6">
+        <section className="relative py-20 md:py-32 flex items-center justify-center text-center px-6 overflow-hidden">
           <div className="absolute inset-0 z-0">
-            <Image 
-              src={heroImage?.imageUrl || ""} 
-              alt="Hero Car" 
-              fill 
-              className="object-cover opacity-10"
-              priority
-              data-ai-hint="clean car"
-            />
+            {heroImage?.imageUrl && (
+              <Image 
+                src={heroImage.imageUrl} 
+                alt="Hero Car" 
+                fill 
+                className="object-cover opacity-10"
+                priority
+                data-ai-hint="clean car"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-b from-white/50 to-background"></div>
           </div>
           
           <div className="relative z-10 max-w-4xl mx-auto space-y-6">
@@ -99,14 +106,18 @@ export default function Home() {
       <footer className="py-12 bg-white border-t">
         <div className="max-w-6xl mx-auto px-6 flex flex-col items-center space-y-6">
           <div className="flex items-center gap-3">
-             <div className="relative w-12 h-12 overflow-hidden rounded-xl border">
-                <Image 
-                  src={logoImage?.imageUrl || ""} 
-                  alt="Logo" 
-                  fill
-                  className="object-cover"
-                  data-ai-hint="car wash logo"
-                />
+             <div className="relative w-12 h-12 overflow-hidden rounded-xl border bg-primary/5 flex items-center justify-center">
+                {logoImage?.imageUrl ? (
+                  <Image 
+                    src={logoImage.imageUrl} 
+                    alt="Logo" 
+                    fill
+                    className="object-cover"
+                    data-ai-hint="car icon"
+                  />
+                ) : (
+                  <Zap className="text-primary w-8 h-8" />
+                )}
              </div>
              <span className="text-2xl font-bold text-primary">برق</span>
           </div>
@@ -115,7 +126,7 @@ export default function Home() {
             <Link href="#" className="hover:text-primary">الخدمات</Link>
             <Link href="#" className="hover:text-primary">الشروط والأحكام</Link>
           </div>
-          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} جميع الحقوق محفوظة لشركة برق لغسيل السيارات المتنقلة</p>
+          <p className="text-xs text-muted-foreground text-center">© {new Date().getFullYear()} جميع الحقوق محفوظة لشركة برق لغسيل السيارات المتنقلة</p>
         </div>
       </footer>
     </div>
