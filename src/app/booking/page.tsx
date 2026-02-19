@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
-import { Calendar as CalendarIcon, Clock, CheckCircle, ArrowRight, Sparkles, MapPin, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, CheckCircle, ArrowRight, Sparkles, MapPin, Loader2, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
@@ -57,7 +57,9 @@ export default function BookingPage() {
       const appointmentsRef = collection(db, "users", user.uid, "appointments");
       const newAppointment = {
         userId: user.uid,
-        serviceLocationId: "default", // Assuming default for now
+        userName: userData.fullName,
+        userPhone: userData.phoneNumber,
+        serviceLocationId: "default",
         appointmentDateTime: selectedDate.toISOString(),
         timeSlot: selectedSlot,
         carModelUsed: userData.carModel || "Unspecified",
@@ -71,7 +73,7 @@ export default function BookingPage() {
       setIsSuccess(true);
       toast({
         title: "تم الحجز بنجاح",
-        description: `سيتم التواصل معك لتأكيد الموعد.`,
+        description: `سيتم التواصل معك على الرقم ${userData.phoneNumber} لتأكيد الموعد.`,
       });
     } catch (error: any) {
       console.error(error);
@@ -95,7 +97,7 @@ export default function BookingPage() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background text-right">
         <Card className="w-full max-w-lg text-center p-8 round-aesthetic border-none shadow-2xl glass-card space-y-6">
           <div className="w-24 h-24 bg-secondary/20 rounded-full flex items-center justify-center mx-auto">
              <CheckCircle className="w-16 h-16 text-secondary" />
@@ -116,6 +118,10 @@ export default function BookingPage() {
              <div className="flex justify-between">
                 <span>الوقت:</span>
                 <span>{selectedSlot}</span>
+             </div>
+             <div className="flex justify-between text-secondary font-bold">
+                <span>رقم التواصل:</span>
+                <span>{userData?.phoneNumber}</span>
              </div>
           </div>
           <Button onClick={() => router.push("/")} className="w-full h-14 rounded-xl text-lg font-bold bg-primary shadow-lg shadow-primary/20">
@@ -177,13 +183,14 @@ export default function BookingPage() {
 
           <Card className="border-none shadow-xl round-aesthetic bg-white/60 backdrop-blur-sm">
             <CardContent className="p-6">
-               <div className="flex items-center gap-4 text-right">
-                  <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center shrink-0">
-                     <Sparkles className="w-6 h-6 text-secondary" />
-                  </div>
+               <div className="flex items-center gap-4 text-right justify-end">
                   <div>
                      <h3 className="font-bold text-lg text-primary">ملخص الطلب</h3>
                      <p className="text-muted-foreground">غسيل شامل لسيارة {userData?.carModel}</p>
+                     <p className="text-sm text-secondary font-medium">رقم التواصل: {userData?.phoneNumber}</p>
+                  </div>
+                  <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center shrink-0">
+                     <Sparkles className="w-6 h-6 text-secondary" />
                   </div>
                </div>
             </CardContent>

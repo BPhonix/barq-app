@@ -1,11 +1,10 @@
-
 "use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { User, Car, Calendar, MapPin, LogOut, Loader2, Clock, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { User, Car, Calendar, MapPin, LogOut, Loader2, Clock, CheckCircle2, AlertCircle, ArrowRight, Phone } from "lucide-react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, orderBy } from "firebase/firestore";
 import { signOut } from "firebase/auth";
@@ -90,14 +89,20 @@ export default function ProfilePage() {
 
           <Card className="border-none shadow-lg round-aesthetic bg-white">
             <CardContent className="p-6 space-y-4 text-right">
-               <div className="flex items-center justify-end gap-3 text-primary">
+               <div className="flex items-center justify-end gap-3 text-primary font-medium">
                   <span>{userData?.carModel}</span>
                   <Car className="w-5 h-5" />
                </div>
                <div className="flex items-center justify-end gap-3 text-muted-foreground">
                   <span>{userData?.phoneNumber}</span>
-                  <MapPin className="w-5 h-5" />
+                  <Phone className="w-5 h-5 text-secondary" />
                </div>
+               {userData?.addressText && (
+                  <div className="flex items-center justify-end gap-3 text-muted-foreground text-sm">
+                    <span className="line-clamp-1">{userData.addressText}</span>
+                    <MapPin className="w-5 h-5" />
+                  </div>
+               )}
             </CardContent>
           </Card>
         </div>
