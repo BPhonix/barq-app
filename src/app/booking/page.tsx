@@ -104,7 +104,7 @@ export default function BookingPage() {
           </div>
           <div className="space-y-2">
             <h1 className="text-3xl font-bold text-primary">تم تأكيد حجزك!</h1>
-            <p className="text-muted-foreground">سيصلك فريق برق في الموعد المحدد لتقديم أفضل خدمة.</p>
+            <p className="text-muted-foreground">سيصلك فريق BARQ في الموعد المحدد لتقديم أفضل خدمة.</p>
           </div>
           <div className="p-4 bg-primary/5 rounded-2xl space-y-2 text-right">
              <div className="flex justify-between font-bold border-b border-primary/10 pb-2">

@@ -111,7 +111,7 @@ export default function ProfilePage() {
         <div className="md:col-span-2 space-y-6">
           <div className="text-right">
              <h1 className="text-3xl font-bold text-primary">حجوزاتي</h1>
-             <p className="text-muted-foreground italic">تاريخ مواعيدك مع برق</p>
+             <p className="text-muted-foreground italic">تاريخ مواعيدك مع BARQ</p>
           </div>
 
           {!appointments || appointments.length === 0 ? (

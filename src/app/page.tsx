@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -23,16 +22,16 @@ export default function Home() {
             {logoImage?.imageUrl ? (
               <Image 
                 src={logoImage.imageUrl} 
-                alt="Logo" 
+                alt="BARQ Logo" 
                 fill
                 className="object-cover"
-                data-ai-hint="car icon"
+                data-ai-hint="car logo"
               />
             ) : (
               <Zap className="text-primary w-6 h-6" />
             )}
           </div>
-          <span className="text-xl font-bold text-primary">برق لغسيل السيارات</span>
+          <span className="text-2xl font-black text-primary tracking-tighter">BARQ</span>
         </div>
         <nav className="flex items-center gap-4">
           {!isUserLoading && (
@@ -59,7 +58,7 @@ export default function Home() {
                 fill 
                 className="object-cover opacity-10"
                 priority
-                data-ai-hint="clean car"
+                data-ai-hint="luxury car"
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-b from-white/50 to-background"></div>
@@ -67,7 +66,7 @@ export default function Home() {
           
           <div className="relative z-10 max-w-4xl mx-auto space-y-6">
             <h1 className="text-4xl md:text-6xl font-extrabold text-primary leading-tight">
-              نظافة واحترافية <br /> <span className="text-foreground">تصلك لباب بيتك</span>
+              نظافة واحترافية <br /> <span className="text-foreground">تصلك لباب بيتك مع BARQ</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
               خدمة غسيل السيارات المتنقلة الرائدة، نهتم بأدق التفاصيل لنعيد لسيارتك بريقها المفقود.
@@ -110,23 +109,23 @@ export default function Home() {
                 {logoImage?.imageUrl ? (
                   <Image 
                     src={logoImage.imageUrl} 
-                    alt="Logo" 
+                    alt="BARQ Logo" 
                     fill
                     className="object-cover"
-                    data-ai-hint="car icon"
+                    data-ai-hint="car logo"
                   />
                 ) : (
                   <Zap className="text-primary w-8 h-8" />
                 )}
              </div>
-             <span className="text-2xl font-bold text-primary">برق</span>
+             <span className="text-3xl font-black text-primary tracking-tighter">BARQ</span>
           </div>
           <div className="flex gap-8 text-sm font-medium text-muted-foreground">
             <Link href="#" className="hover:text-primary">عن الشركة</Link>
             <Link href="#" className="hover:text-primary">الخدمات</Link>
             <Link href="#" className="hover:text-primary">الشروط والأحكام</Link>
           </div>
-          <p className="text-xs text-muted-foreground text-center">© {new Date().getFullYear()} جميع الحقوق محفوظة لشركة برق لغسيل السيارات المتنقلة</p>
+          <p className="text-xs text-muted-foreground text-center">© {new Date().getFullYear()} جميع الحقوق محفوظة لشركة BARQ لغسيل السيارات المتنقلة</p>
         </div>
       </footer>
     </div>

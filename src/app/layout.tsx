@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Barq CarWash | احجز غسيل سيارتك',
-  description: 'Barq CarWash booking application for professional car cleaning services.',
+  title: 'BARQ | احجز غسيل سيارتك',
+  description: 'BARQ - Professional car cleaning services at your doorstep.',
 };
 
 export default function RootLayout({
