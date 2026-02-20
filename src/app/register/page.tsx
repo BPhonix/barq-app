@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Loader2, Car, MapPin, User, Phone, Lock, AlertTriangle, Mail } from "lucide-react";
+import { Loader2, Car, MapPin, User, Phone, Lock, AlertTriangle, Mail, Navigation } from "lucide-react";
 import { validateLocation } from "@/ai/flows/ai-location-validation";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
@@ -18,7 +18,7 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 const registerSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون أكثر من حرفين"),
-  email: z.string().email("يرجى إدخال بريد إلكتروني صحيح"),
+  email: z.string().email("يرجى إدخل بريد إلكتروني صحيح"),
   password: z.string().min(6, "كلمة المرور يجب أن تكون 6 أحرف على الأقل"),
   phone: z.string().regex(/^\d{10,14}$/, "يرجى إدخال رقم هاتف صحيح"),
   carModel: z.string().min(2, "يرجى تحديد موديل السيارة"),
@@ -29,6 +29,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [locationStatus, setLocationStatus] = useState<{ isValid: boolean; suggested?: string; reasoning?: string } | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -39,50 +40,66 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
-  const locationValue = watch("location");
-
-  const checkLocation = async () => {
-    if (!locationValue || locationValue.length < 5) return;
-    setIsLoading(true);
-    try {
-      const result = await validateLocation({ location: locationValue });
-      setLocationStatus({
-        isValid: result.isValid,
-        suggested: result.suggestedLocation,
-        reasoning: result.reasoning
+  const handleGPSLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "خطأ",
+        description: "متصفحك لا يدعم تحديد الموقع الجغرافي.",
       });
-      if (result.isValid) {
-        toast({
-          title: "موقع صحيح",
-          description: "تم التحقق من موقعك بنجاح.",
-        });
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
+      return;
     }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const locationString = `موقع GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+        setValue("location", locationString);
+        setIsLocating(false);
+        toast({
+          title: "تم تحديد الموقع",
+          description: "تم الحصول على إحداثيات موقعك الحالي بنجاح.",
+        });
+        // Clear any previous location errors
+        setLocationStatus({ isValid: true });
+      },
+      (error) => {
+        setIsLocating(false);
+        console.error(error);
+        toast({
+          variant: "destructive",
+          title: "فشل تحديد الموقع",
+          description: "يرجى تفعيل الـ GPS والسماح للمتصفح بالوصول لموقعك.",
+        });
+      },
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+    );
   };
 
   const onSubmit = async (data: RegisterValues) => {
     setIsLoading(true);
     
-    // Final check for location
-    if (!locationStatus?.isValid) {
-      const result = await validateLocation({ location: data.location });
-      if (!result.isValid) {
-        setLocationStatus({
-          isValid: result.isValid,
-          suggested: result.suggestedLocation,
-          reasoning: result.reasoning
-        });
-        toast({
-          variant: "destructive",
-          title: "موقع غير دقيق",
-          description: "يرجى التأكد من كتابة العنوان بشكل صحيح.",
-        });
-        setIsLoading(false);
-        return;
+    // Final check for location quality if not GPS
+    if (!data.location.startsWith("موقع GPS:")) {
+      try {
+        const result = await validateLocation({ location: data.location });
+        if (!result.isValid) {
+          setLocationStatus({
+            isValid: result.isValid,
+            suggested: result.suggestedLocation,
+            reasoning: result.reasoning
+          });
+          toast({
+            variant: "destructive",
+            title: "موقع غير دقيق",
+            description: "يرجى التأكد من كتابة العنوان بشكل صحيح أو استخدام GPS.",
+          });
+          setIsLoading(false);
+          return;
+        }
+      } catch (e) {
+        console.warn("Location AI validation skipped due to error", e);
       }
     }
 
@@ -112,7 +129,8 @@ export default function RegisterPage() {
         id: "default",
         userId: user.uid,
         addressText: data.location,
-        verifiedByAI: true,
+        verifiedByAI: !data.location.startsWith("موقع GPS:"),
+        isGPS: data.location.startsWith("موقع GPS:"),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -143,7 +161,7 @@ export default function RegisterPage() {
       <Card className="w-full max-w-lg shadow-2xl round-aesthetic border-none glass-card relative z-10">
         <CardHeader className="text-center space-y-2">
           <CardTitle className="text-3xl font-bold text-primary">إنشاء حساب جديد</CardTitle>
-          <CardDescription>انضم إلينا واحصل على أفضل خدمة لسيارتك</CardDescription>
+          <CardDescription>انضم إلى BARQ واحصل على أفضل خدمة لسيارتك</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -176,18 +194,19 @@ export default function RegisterPage() {
               <div className="flex gap-2">
                 <Button 
                   type="button" 
-                  variant="outline" 
-                  onClick={checkLocation}
-                  disabled={isLoading}
-                  className="rounded-xl h-12 whitespace-nowrap"
+                  variant="secondary" 
+                  onClick={handleGPSLocation}
+                  disabled={isLocating}
+                  className="rounded-xl h-12 whitespace-nowrap gap-2 flex-1"
                 >
-                  {isLoading ? <Loader2 className="animate-spin" /> : "تحقق"}
+                  {isLocating ? <Loader2 className="animate-spin w-4 h-4" /> : <Navigation className="w-4 h-4" />}
+                  تحديد موقعي
                 </Button>
-                <Input id="location" {...register("location")} className="rounded-xl h-12 text-right flex-1" placeholder="الحي، الشارع، المعلم" />
+                <Input id="location" {...register("location")} className="rounded-xl h-12 text-right flex-[2]" placeholder="أو اكتب العنوان هنا" />
               </div>
               {errors.location && <p className="text-destructive text-sm">{errors.location.message}</p>}
               
-              {locationStatus && !locationStatus.isValid && (
+              {locationStatus && !locationStatus.isValid && !watch("location").startsWith("موقع GPS:") && (
                 <div className="bg-destructive/5 p-3 rounded-xl border border-destructive/20 mt-2">
                    <div className="flex items-start gap-2 text-destructive">
                       <AlertTriangle className="w-4 h-4 mt-1" />
