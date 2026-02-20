@@ -15,7 +15,7 @@ const PLANS = [
     id: "lite",
     name: "برق لايت",
     price: "449",
-    originalPrice: "499",
+    originalPrice: "600",
     actualValue: "600",
     description: "مثالية للمحافظة الأسبوعية",
     icon: <Shield className="w-8 h-8 text-orange-400" />,
@@ -172,7 +172,7 @@ export default function SubscriptionsPage() {
             <CardContent className="p-8 flex-1 space-y-4">
               {plan.features.map((feature, idx) => (
                 <div key={idx} className="flex items-center gap-3 text-foreground/90 font-bold">
-                  <Check className="w-5 h-5 text-primary shrink-0" />
+                  <span className="shrink-0"><Check className="w-5 h-5 text-primary" /></span>
                   <span className="text-sm">{feature}</span>
                 </div>
               ))}
