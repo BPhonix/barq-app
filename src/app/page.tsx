@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Calendar, CheckCircle2, Zap } from "lucide-react";
+import { MapPin, Calendar, CheckCircle2, Zap, Crown } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -33,6 +34,11 @@ export default function Home() {
           <span className="text-2xl font-black text-primary tracking-tighter">BARQ</span>
         </div>
         <nav className="flex items-center gap-4">
+          <Link href="/subscriptions" className="hidden md:block">
+            <Button variant="ghost" className="text-primary font-bold gap-2">
+              <Crown className="w-4 h-4" /> باقات الاشتراك
+            </Button>
+          </Link>
           {!isUserLoading && (
             user ? (
               <Link href="/profile">
@@ -76,6 +82,11 @@ export default function Home() {
                   احجز موعدك الآن
                 </Button>
               </Link>
+              <Link href="/subscriptions">
+                <Button size="lg" variant="outline" className="h-16 px-12 text-xl font-black rounded-full border-primary/40 text-primary hover:bg-primary/10">
+                  عرض الباقات الشهرية
+                </Button>
+              </Link>
             </div>
           </div>
         </section>
@@ -89,9 +100,9 @@ export default function Home() {
               description="نصل إليك في أي مكان، سواء في المنزل أو العمل، لتوفير وقتك وجهدك."
             />
             <FeatureCard 
-              icon={<Calendar className="w-10 h-10 text-primary" />}
-              title="مواعيد مرنة"
-              description="نعمل على مدار الساعة تقريباً لنناسب جدولك، من 3 عصراً وحتى 2 صباحاً."
+              icon={<Zap className="w-10 h-10 text-primary" />}
+              title="باقات توفير"
+              description="وفر حتى 30% مع اشتراكاتنا الشهرية المتنوعة التي تناسب احتياجاتك."
             />
             <FeatureCard 
               icon={<CheckCircle2 className="w-10 h-10 text-primary" />}
@@ -120,7 +131,7 @@ export default function Home() {
              <span className="text-4xl font-black text-primary tracking-tighter">BARQ</span>
           </div>
           <div className="flex gap-10 text-base font-bold text-muted-foreground">
-            <Link href="#" className="hover:text-primary transition-colors">عن الشركة</Link>
+            <Link href="/subscriptions" className="hover:text-primary transition-colors">باقات الاشتراك</Link>
             <Link href="#" className="hover:text-primary transition-colors">الخدمات</Link>
             <Link href="#" className="hover:text-primary transition-colors">الشروط والأحكام</Link>
           </div>

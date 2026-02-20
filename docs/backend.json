@@ -32,6 +32,15 @@
           "type": "string",
           "description": "The model of the user's car."
         },
+        "subscription": {
+          "type": "object",
+          "properties": {
+            "plan": { "type": "string", "enum": ["none", "bronze", "silver", "gold"] },
+            "status": { "type": "string", "enum": ["active", "expired", "pending"] },
+            "startDate": { "type": "string", "format": "date-time" },
+            "expiryDate": { "type": "string", "format": "date-time" }
+          }
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when the user account was created.",
@@ -206,6 +215,6 @@
         }
       }
     ],
-    "reasoning": "Data is hierarchically nested under users to enforce ownership and simplify security rules. Denormalized contact info in Appointments ensures the provider can act quickly without multi-document lookups."
+    "reasoning": "Data is hierarchically nested under users to enforce ownership and simplify security rules."
   }
 }
