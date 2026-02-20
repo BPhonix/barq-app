@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -84,7 +83,7 @@ export default function Home() {
               </Link>
               <Link href="/subscriptions">
                 <Button size="lg" variant="outline" className="h-16 px-12 text-xl font-black rounded-full border-primary/40 text-primary hover:bg-primary/10">
-                  عرض الباقات الشهرية
+                  عضوية برق الشهرية ⚡
                 </Button>
               </Link>
             </div>
