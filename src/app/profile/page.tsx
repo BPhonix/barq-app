@@ -54,9 +54,12 @@ export default function ProfilePage() {
 
   const getPlanName = (plan: string) => {
     switch(plan) {
-      case 'bronze': return 'الباقة البرونزية';
-      case 'silver': return 'الباقة الفضية';
-      case 'gold': return 'الباقة الذهبية';
+      case 'lite': return 'برق لايت';
+      case 'plus': return 'برق بلس';
+      case 'pro': return 'برق برو';
+      case 'bronze': return 'العضوية البرونزية';
+      case 'silver': return 'العضوية الفضية';
+      case 'gold': return 'العضوية الذهبية';
       default: return 'بدون اشتراك';
     }
   };
@@ -111,14 +114,6 @@ export default function ProfilePage() {
                   </div>
                   <span className="text-lg font-black">{userData?.phoneNumber}</span>
                </div>
-               {userData?.addressText && (
-                  <div className="flex items-center justify-between text-foreground">
-                    <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20">
-                      <MapPin className="w-5 h-5 text-primary" />
-                    </div>
-                    <span className="text-sm font-bold truncate max-w-[150px]">{userData.addressText}</span>
-                  </div>
-               )}
             </CardContent>
           </Card>
 

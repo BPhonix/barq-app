@@ -5,42 +5,69 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
-import { Check, Zap, Shield, Crown, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { Check, Zap, Shield, Crown, ArrowRight, Loader2, Sparkles, TrendingDown } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 const PLANS = [
   {
-    id: "bronze",
-    name: "العضوية البرونزية",
-    price: "150",
-    description: "مثالية للاستخدام الخفيف",
+    id: "lite",
+    name: "برق لايت",
+    price: "449",
+    originalPrice: "499",
+    actualValue: "600",
+    description: "مثالية للمحافظة الأسبوعية",
     icon: <Shield className="w-8 h-8 text-orange-400" />,
-    features: ["غسيل خارجي مرتين شهرياً", "تنظيف إطارات بسيط", "وصول خلال 24 ساعة"],
+    features: [
+      "4 غسيل خارجي شهرياً",
+      "غسيل ماتور مرة واحدة شهرياً",
+      "أولوية في الحجز",
+      "خصم 10% على الخدمات الإضافية"
+    ],
     color: "from-orange-400/20 to-orange-600/20",
     border: "border-orange-500/30",
+    launchOffer: true
   },
   {
-    id: "silver",
-    name: "العضوية الفضية",
-    price: "350",
-    description: "الأكثر شيوعاً للعائلات",
+    id: "plus",
+    name: "برق بلس",
+    price: "799",
+    originalPrice: "849",
+    actualValue: "1,050",
+    description: "الباقة الأكثر توازناً وقوة",
     icon: <Zap className="w-8 h-8 text-slate-300" />,
-    features: ["غسيل شامل 4 مرات شهرياً", "تنظيف داخلي عميق", "تلميع يدوي سريع", "أولوية في الحجز"],
+    features: [
+      "2 غسيل كامل (داخلي وخارجي)",
+      "2 غسيل خارجي سريع",
+      "غسيل ماتور مرتين شهرياً",
+      "تعقيم داخلي مرة واحدة",
+      "خصم 15% على الخدمات الإضافية"
+    ],
     color: "from-slate-300/20 to-slate-500/20",
     border: "border-slate-400/30",
     popular: true,
+    launchOffer: true
   },
   {
-    id: "gold",
-    name: "العضوية الذهبية",
-    price: "600",
-    description: "الرفاهية القصوى لسيارتك",
+    id: "pro",
+    name: "برق برو",
+    price: "1,099",
+    originalPrice: "1,199",
+    actualValue: "1,400+",
+    description: "لأصحاب السيارات الفاخرة",
     icon: <Crown className="w-8 h-8 text-primary" />,
-    features: ["غسيل غير محدود", "تنظيف محرك وتلميع شمعي", "تعطير خاص للسيارة", "فريق مخصص لك", "دعم فني 24/7"],
+    features: [
+      "4 غسيل كامل احترافي",
+      "غسيل ماتور مرتين",
+      "تلميع داخلي في كل مرة",
+      "تلميع جنوط احترافي",
+      "أولوية قصوى (VIP)",
+      "خصم 20% على الخدمات الإضافية"
+    ],
     color: "from-primary/20 to-yellow-600/20",
     border: "border-primary/40",
+    launchOffer: true
   },
 ];
 
@@ -66,7 +93,6 @@ export default function SubscriptionsPage() {
 
     setLoadingPlan(planId);
     try {
-      // محاكاة بوابة الدفع
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       const expiryDate = new Date();
@@ -109,7 +135,7 @@ export default function SubscriptionsPage() {
         <p className="text-2xl md:text-3xl text-foreground font-black italic tracking-wide">عربيتك دايمًا فابريكة</p>
         <div className="flex justify-center gap-2 pt-2">
            <Sparkles className="text-primary w-5 h-5 animate-pulse" />
-           <span className="text-muted-foreground font-bold">باقات حصرية تناسب احتياجاتك</span>
+           <span className="text-muted-foreground font-bold">باقات حصرية تناسب احتياجاتك - عرض الإطلاق لفترة محدودة</span>
            <Sparkles className="text-primary w-5 h-5 animate-pulse" />
         </div>
       </div>
@@ -118,8 +144,11 @@ export default function SubscriptionsPage() {
         {PLANS.map((plan) => (
           <Card 
             key={plan.id} 
-            className={`relative flex flex-col overflow-hidden border-2 transition-all duration-300 hover:scale-105 bg-card/40 backdrop-blur-md ${plan.border} ${plan.popular ? 'ring-2 ring-primary shadow-2xl gold-shadow' : ''}`}
+            className={`relative flex flex-col overflow-hidden border-2 transition-all duration-300 hover:scale-105 bg-card/40 backdrop-blur-md ${plan.border} ${plan.popular ? 'ring-2 ring-primary shadow-2xl gold-shadow scale-105 z-10' : ''}`}
           >
+            {plan.launchOffer && (
+              <div className="absolute top-0 left-0 bg-red-600 text-white px-6 py-1 text-sm font-black -rotate-45 -translate-x-6 translate-y-2 shadow-lg">عرض إطلاق</div>
+            )}
             {plan.popular && (
               <div className="absolute top-0 right-0 bg-primary text-background px-4 py-1 text-sm font-black rounded-bl-xl">الأكثر طلباً</div>
             )}
@@ -127,18 +156,24 @@ export default function SubscriptionsPage() {
               <div className="flex justify-between items-start mb-4">
                 {plan.icon}
                 <div className="text-left">
-                  <span className="text-4xl font-black text-primary">{plan.price}</span>
-                  <span className="text-sm text-muted-foreground mr-1">ج.م/شهر</span>
+                  <div className="flex flex-col">
+                    <span className="text-4xl font-black text-primary">{plan.price}</span>
+                    <span className="text-sm text-muted-foreground line-through opacity-50">{plan.originalPrice} ج.م</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground mr-1 font-bold">ج.م/شهر</span>
                 </div>
               </div>
               <CardTitle className="text-2xl font-black">{plan.name}</CardTitle>
-              <CardDescription className="text-muted-foreground font-bold">{plan.description}</CardDescription>
+              <div className="mt-2 inline-flex items-center gap-1 bg-green-500/10 text-green-500 px-3 py-1 rounded-full text-xs font-black">
+                <TrendingDown className="w-3 h-3" />
+                القيمة الفعلية: {plan.actualValue} ج.م
+              </div>
             </CardHeader>
             <CardContent className="p-8 flex-1 space-y-4">
               {plan.features.map((feature, idx) => (
                 <div key={idx} className="flex items-center gap-3 text-foreground/90 font-bold">
                   <Check className="w-5 h-5 text-primary shrink-0" />
-                  <span>{feature}</span>
+                  <span className="text-sm">{feature}</span>
                 </div>
               ))}
             </CardContent>
@@ -153,7 +188,7 @@ export default function SubscriptionsPage() {
                 }`}
               >
                 {loadingPlan === plan.id ? <Loader2 className="animate-spin" /> : 
-                 userData?.subscription?.plan === plan.id ? "خطتك الحالية" : "اشترك الآن"}
+                 userData?.subscription?.plan === plan.id ? "خطتك الحالية" : "اشترك بخصم الإطلاق"}
               </Button>
             </CardFooter>
           </Card>
