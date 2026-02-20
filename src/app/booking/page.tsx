@@ -89,7 +89,7 @@ export default function BookingPage() {
 
   if (isUserLoading || isUserDataLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-12 h-12 animate-spin text-primary" />
       </div>
     );
@@ -98,33 +98,33 @@ export default function BookingPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 bg-background text-right">
-        <Card className="w-full max-w-lg text-center p-8 round-aesthetic border-none shadow-2xl glass-card space-y-6">
-          <div className="w-24 h-24 bg-secondary/20 rounded-full flex items-center justify-center mx-auto">
-             <CheckCircle className="w-16 h-16 text-secondary" />
+        <Card className="w-full max-w-lg text-center p-8 round-aesthetic border-none gold-shadow glass-card space-y-6">
+          <div className="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center mx-auto border border-primary/30">
+             <CheckCircle className="w-16 h-16 text-primary" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-primary">تم تأكيد حجزك!</h1>
-            <p className="text-muted-foreground">سيصلك فريق BARQ في الموعد المحدد لتقديم أفضل خدمة.</p>
+            <h1 className="text-3xl font-black text-primary">تم تأكيد حجزك!</h1>
+            <p className="text-muted-foreground font-medium">سيصلك فريق BARQ في الموعد المحدد لتقديم أفضل خدمة.</p>
           </div>
-          <div className="p-4 bg-primary/5 rounded-2xl space-y-2 text-right">
-             <div className="flex justify-between font-bold border-b border-primary/10 pb-2">
-                <span>رقم الحجز:</span>
-                <span className="text-primary font-mono tracking-widest">{lastBookingId}</span>
+          <div className="p-6 bg-white/5 rounded-2xl space-y-3 text-right border border-white/5">
+             <div className="flex justify-between font-black border-b border-white/10 pb-3">
+                <span className="text-muted-foreground">رقم الحجز:</span>
+                <span className="text-primary font-mono tracking-widest text-lg">{lastBookingId}</span>
              </div>
              <div className="flex justify-between pt-2">
-                <span>التاريخ:</span>
-                <span>{selectedDate?.toLocaleDateString('ar-EG')}</span>
+                <span className="text-muted-foreground">التاريخ:</span>
+                <span className="font-bold">{selectedDate?.toLocaleDateString('ar-EG')}</span>
              </div>
              <div className="flex justify-between">
-                <span>الوقت:</span>
-                <span>{selectedSlot}</span>
+                <span className="text-muted-foreground">الوقت:</span>
+                <span className="font-bold">{selectedSlot}</span>
              </div>
-             <div className="flex justify-between text-secondary font-bold">
+             <div className="flex justify-between text-primary font-black">
                 <span>رقم التواصل:</span>
                 <span>{userData?.phoneNumber}</span>
              </div>
           </div>
-          <Button onClick={() => router.push("/")} className="w-full h-14 rounded-xl text-lg font-bold bg-primary shadow-lg shadow-primary/20">
+          <Button onClick={() => router.push("/")} className="w-full h-14 rounded-xl text-lg font-black bg-primary shadow-xl gold-shadow">
             العودة للرئيسية
           </Button>
         </Card>
@@ -135,43 +135,51 @@ export default function BookingPage() {
   return (
     <div className="min-h-screen p-6 md:p-12 space-y-8 bg-background max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-8">
-        <Button variant="ghost" onClick={() => router.push("/")} className="rounded-full gap-2">
+        <Button variant="ghost" onClick={() => router.push("/")} className="rounded-full gap-2 text-muted-foreground hover:text-primary">
            <ArrowRight className="w-4 h-4" /> العودة
         </Button>
         <div className="text-right">
-           <h1 className="text-3xl font-bold text-primary">جدولة موعد</h1>
-           <p className="text-muted-foreground italic">احصل على غسيل احترافي في وقتك المفضل</p>
+           <h1 className="text-3xl font-black text-primary">جدولة موعد</h1>
+           <p className="text-muted-foreground italic font-medium">احصل على غسيل احترافي في وقتك المفضل</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <Card className="lg:col-span-5 border-none shadow-xl round-aesthetic overflow-hidden">
-          <CardHeader className="bg-primary text-white p-6">
-            <CardTitle className="flex items-center gap-2"><CalendarIcon className="w-5 h-5" /> اختر التاريخ</CardTitle>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <Card className="lg:col-span-5 border-white/5 bg-card/50 shadow-2xl round-aesthetic overflow-hidden">
+          <CardHeader className="bg-primary text-background p-6">
+            <CardTitle className="flex items-center gap-2 text-xl font-black"><CalendarIcon className="w-5 h-5" /> اختر التاريخ</CardTitle>
           </CardHeader>
-          <CardContent className="p-4 flex justify-center">
+          <CardContent className="p-6 flex justify-center bg-card">
             <Calendar
               mode="single"
               selected={selectedDate}
               onSelect={setSelectedDate}
-              className="rounded-md border-none"
+              className="rounded-md border-none text-foreground"
+              classNames={{
+                day_selected: "bg-primary text-background hover:bg-primary/90",
+                day_today: "bg-white/10 text-primary font-black",
+              }}
             />
           </CardContent>
         </Card>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card className="border-none shadow-xl round-aesthetic">
-            <CardHeader className="bg-secondary text-white p-6 rounded-t-2xl">
-              <CardTitle className="flex items-center gap-2"><Clock className="w-5 h-5" /> المواعيد المتاحة</CardTitle>
+          <Card className="border-white/5 bg-card/50 shadow-2xl round-aesthetic">
+            <CardHeader className="bg-secondary text-foreground p-6 rounded-t-2xl border-b border-white/5">
+              <CardTitle className="flex items-center gap-2 text-xl font-black"><Clock className="w-5 h-5 text-primary" /> المواعيد المتاحة</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              <p className="text-sm text-muted-foreground mb-4">أوقات العمل لدينا من الساعة 3:00 عصراً وحتى 2:00 صباحاً</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <p className="text-sm text-muted-foreground mb-6 font-medium">أوقات العمل لدينا من الساعة 3:00 عصراً وحتى 2:00 صباحاً</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {timeSlots.map((slot) => (
                   <Button
                     key={slot}
                     variant={selectedSlot === slot ? "default" : "outline"}
-                    className={`h-14 rounded-xl text-lg font-bold border-2 ${selectedSlot === slot ? 'bg-primary border-primary shadow-md' : 'hover:border-primary hover:text-primary transition-all'}`}
+                    className={`h-14 rounded-xl text-lg font-black border-2 transition-all ${
+                      selectedSlot === slot 
+                        ? 'bg-primary border-primary shadow-[0_0_15px_rgba(255,215,0,0.2)] text-background' 
+                        : 'border-white/10 hover:border-primary hover:text-primary bg-transparent text-muted-foreground'
+                    }`}
                     onClick={() => setSelectedSlot(slot)}
                   >
                     {slot}
@@ -181,24 +189,24 @@ export default function BookingPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-xl round-aesthetic bg-white/60 backdrop-blur-sm">
-            <CardContent className="p-6">
-               <div className="flex items-center gap-4 text-right justify-end">
+          <Card className="border-white/10 shadow-2xl round-aesthetic bg-card/80 backdrop-blur-sm border border-primary/5">
+            <CardContent className="p-8">
+               <div className="flex items-center gap-6 text-right justify-end">
                   <div>
-                     <h3 className="font-bold text-lg text-primary">ملخص الطلب</h3>
-                     <p className="text-muted-foreground">غسيل شامل لسيارة {userData?.carModel}</p>
-                     <p className="text-sm text-secondary font-medium">رقم التواصل: {userData?.phoneNumber}</p>
+                     <h3 className="font-black text-xl text-primary">ملخص الطلب</h3>
+                     <p className="text-foreground font-medium text-lg">غسيل شامل لسيارة {userData?.carModel}</p>
+                     <p className="text-muted-foreground font-bold">رقم التواصل: {userData?.phoneNumber}</p>
                   </div>
-                  <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center shrink-0">
-                     <Sparkles className="w-6 h-6 text-secondary" />
+                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 border border-primary/20">
+                     <Sparkles className="w-8 h-8 text-primary" />
                   </div>
                </div>
             </CardContent>
-            <CardFooter className="p-6 pt-0">
+            <CardFooter className="p-8 pt-0">
                <Button 
                 onClick={handleBooking} 
                 disabled={isBooking || !selectedSlot} 
-                className="w-full h-16 text-xl font-bold bg-primary hover:bg-primary/90 rounded-2xl shadow-xl shadow-primary/20"
+                className="w-full h-16 text-2xl font-black bg-primary hover:bg-primary/90 rounded-2xl shadow-2xl gold-shadow transition-transform active:scale-95"
                >
                  {isBooking ? <Loader2 className="animate-spin" /> : "تأكيد الحجز الآن"}
                </Button>

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm } from "react-form-hooks"; // Using standard react-hook-form via import fix
+import { useForm as useHookForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export default function RegisterPage() {
   const auth = useAuth();
   const db = useFirestore();
 
-  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<RegisterValues>({
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useHookForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
   });
 
@@ -61,7 +62,6 @@ export default function RegisterPage() {
           title: "تم تحديد الموقع",
           description: "تم الحصول على إحداثيات موقعك الحالي بنجاح.",
         });
-        // Clear any previous location errors
         setLocationStatus({ isValid: true });
       },
       (error) => {
@@ -80,7 +80,6 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterValues) => {
     setIsLoading(true);
     
-    // Final check for location quality if not GPS
     if (!data.location.startsWith("موقع GPS:")) {
       try {
         const result = await validateLocation({ location: data.location });
@@ -104,11 +103,9 @@ export default function RegisterPage() {
     }
 
     try {
-      // 1. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const user = userCredential.user;
 
-      // 2. Create Firestore User Profile
       const userDocRef = doc(db, "users", user.uid);
       const userData = {
         id: user.uid,
@@ -123,7 +120,6 @@ export default function RegisterPage() {
 
       await setDoc(userDocRef, userData);
 
-      // 3. Create initial location
       const locationDocRef = doc(db, "users", user.uid, "locations", "default");
       await setDoc(locationDocRef, {
         id: "default",
@@ -155,94 +151,72 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 bg-background relative overflow-hidden text-right" dir="rtl">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
       
-      <Card className="w-full max-w-lg shadow-2xl round-aesthetic border-none glass-card relative z-10">
-        <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-3xl font-bold text-primary">إنشاء حساب جديد</CardTitle>
-          <CardDescription>انضم إلى BARQ واحصل على أفضل خدمة لسيارتك</CardDescription>
+      <Card className="w-full max-w-lg shadow-2xl round-aesthetic border border-primary/10 glass-card relative z-10 overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+        <CardHeader className="text-center space-y-3 pt-10">
+          <CardTitle className="text-4xl font-black text-primary drop-shadow-[0_0_10px_rgba(255,215,0,0.2)]">إنشاء حساب جديد</CardTitle>
+          <CardDescription className="text-muted-foreground font-medium text-lg">انضم إلى عائلة BARQ واحصل على أفضل خدمة لسيارتك</CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <CardContent className="px-8 pb-10">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="name" className="flex items-center gap-2 justify-end"><User className="w-4 h-4 text-primary" /> الاسم بالكامل</Label>
-              <Input id="name" {...register("name")} className="rounded-xl h-12 text-right" placeholder="أدخل اسمك" />
-              {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
+              <Label htmlFor="name" className="flex items-center gap-2 justify-end text-muted-foreground"><User className="w-4 h-4 text-primary" /> الاسم بالكامل</Label>
+              <Input id="name" {...register("name")} className="rounded-xl h-14 text-right bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="أدخل اسمك" />
+              {errors.name && <p className="text-destructive text-sm font-bold">{errors.name.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="flex items-center gap-2 justify-end"><Mail className="w-4 h-4 text-primary" /> البريد الإلكتروني</Label>
-              <Input id="email" type="email" {...register("email")} className="rounded-xl h-12 text-right" placeholder="example@mail.com" />
-              {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
+              <Label htmlFor="email" className="flex items-center gap-2 justify-end text-muted-foreground"><Mail className="w-4 h-4 text-primary" /> البريد الإلكتروني</Label>
+              <Input id="email" type="email" {...register("email")} className="rounded-xl h-14 text-right bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="example@mail.com" />
+              {errors.email && <p className="text-destructive text-sm font-bold">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone" className="flex items-center gap-2 justify-end"><Phone className="w-4 h-4 text-primary" /> رقم الموبايل</Label>
-              <Input id="phone" {...register("phone")} className="rounded-xl h-12 text-right" placeholder="01XXXXXXXX" />
-              {errors.phone && <p className="text-destructive text-sm">{errors.phone.message}</p>}
+              <Label htmlFor="phone" className="flex items-center gap-2 justify-end text-muted-foreground"><Phone className="w-4 h-4 text-primary" /> رقم الموبايل</Label>
+              <Input id="phone" {...register("phone")} className="rounded-xl h-14 text-right bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="01XXXXXXXX" />
+              {errors.phone && <p className="text-destructive text-sm font-bold">{errors.phone.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="carModel" className="flex items-center gap-2 justify-end"><Car className="w-4 h-4 text-primary" /> موديل السيارة</Label>
-              <Input id="carModel" {...register("carModel")} className="rounded-xl h-12 text-right" placeholder="مثال: تويوتا كامري 2024" />
-              {errors.carModel && <p className="text-destructive text-sm">{errors.carModel.message}</p>}
+              <Label htmlFor="carModel" className="flex items-center gap-2 justify-end text-muted-foreground"><Car className="w-4 h-4 text-primary" /> موديل السيارة</Label>
+              <Input id="carModel" {...register("carModel")} className="rounded-xl h-14 text-right bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="مثال: تويوتا كامري 2024" />
+              {errors.carModel && <p className="text-destructive text-sm font-bold">{errors.carModel.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="location" className="flex items-center gap-2 justify-end"><MapPin className="w-4 h-4 text-primary" /> الموقع / العنوان</Label>
-              <div className="flex gap-2">
+              <Label htmlFor="location" className="flex items-center gap-2 justify-end text-muted-foreground"><MapPin className="w-4 h-4 text-primary" /> الموقع / العنوان</Label>
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Button 
                   type="button" 
                   variant="secondary" 
                   onClick={handleGPSLocation}
                   disabled={isLocating}
-                  className="rounded-xl h-12 whitespace-nowrap gap-2 flex-1"
+                  className="rounded-xl h-14 whitespace-nowrap gap-2 flex-1 font-bold border border-primary/20 hover:bg-primary/10 transition-all"
                 >
                   {isLocating ? <Loader2 className="animate-spin w-4 h-4" /> : <Navigation className="w-4 h-4" />}
                   تحديد موقعي
                 </Button>
-                <Input id="location" {...register("location")} className="rounded-xl h-12 text-right flex-[2]" placeholder="أو اكتب العنوان هنا" />
+                <Input id="location" {...register("location")} className="rounded-xl h-14 text-right flex-[2] bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="أو اكتب العنوان هنا" />
               </div>
-              {errors.location && <p className="text-destructive text-sm">{errors.location.message}</p>}
-              
-              {locationStatus && !locationStatus.isValid && !watch("location").startsWith("موقع GPS:") && (
-                <div className="bg-destructive/5 p-3 rounded-xl border border-destructive/20 mt-2">
-                   <div className="flex items-start gap-2 text-destructive">
-                      <AlertTriangle className="w-4 h-4 mt-1" />
-                      <div className="text-sm">
-                        <p className="font-bold">هل تقصد: {locationStatus.suggested}؟</p>
-                        <p className="opacity-80 mt-1">{locationStatus.reasoning}</p>
-                        <Button 
-                          type="button" 
-                          variant="link" 
-                          className="h-auto p-0 mt-2 text-destructive font-bold underline"
-                          onClick={() => {
-                            setValue("location", locationStatus.suggested || "");
-                            setLocationStatus({ isValid: true });
-                          }}
-                        >
-                          تحديث العنوان تلقائياً
-                        </Button>
-                      </div>
-                   </div>
-                </div>
-              )}
+              {errors.location && <p className="text-destructive text-sm font-bold">{errors.location.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="flex items-center gap-2 justify-end"><Lock className="w-4 h-4 text-primary" /> كلمة المرور</Label>
-              <Input id="password" type="password" {...register("password")} className="rounded-xl h-12 text-right" placeholder="••••••••" />
-              {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
+              <Label htmlFor="password" className="flex items-center gap-2 justify-end text-muted-foreground"><Lock className="w-4 h-4 text-primary" /> كلمة المرور</Label>
+              <Input id="password" type="password" {...register("password")} className="rounded-xl h-14 text-right bg-background/50 border-white/10 focus:border-primary/50 text-lg" placeholder="••••••••" />
+              {errors.password && <p className="text-destructive text-sm font-bold">{errors.password.message}</p>}
             </div>
 
-            <Button type="submit" className="w-full h-14 text-lg font-bold rounded-xl bg-primary hover:bg-primary/90 mt-6 shadow-lg shadow-primary/20" disabled={isLoading}>
+            <Button type="submit" className="w-full h-16 text-2xl font-black rounded-xl bg-primary hover:bg-primary/90 mt-8 shadow-2xl gold-shadow transition-transform active:scale-95" disabled={isLoading}>
               {isLoading ? <Loader2 className="animate-spin" /> : "إكمال التسجيل"}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col gap-4 text-center">
-           <p className="text-muted-foreground text-sm">لديك حساب بالفعل؟ <Button variant="link" onClick={() => router.push("/")}>سجل دخول</Button></p>
+        <CardFooter className="flex flex-col gap-4 text-center border-t border-white/5 py-8 bg-black/20">
+           <p className="text-muted-foreground font-medium">لديك حساب بالفعل؟ <Button variant="link" onClick={() => router.push("/")} className="text-primary font-black text-lg p-0 h-auto underline-offset-4">سجل دخول</Button></p>
         </CardFooter>
       </Card>
     </div>
