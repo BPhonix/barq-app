@@ -2,15 +2,15 @@
   "placeholderImages": [
     {
       "id": "logo",
-      "description": "شعار برق لغسيل السيارات - أيقونة سيارة",
-      "imageUrl": "https://images.unsplash.com/photo-1564181064972-432b6f96c0ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjYXIlMjBpY29ufGVufDB8fHx8MTc3MTU0MzgxOHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "car icon"
+      "description": "شعار برق لغسيل السيارات - أيقونة سيارة ذهبية",
+      "imageUrl": "https://images.unsplash.com/photo-1688992515636-0e7d2f898b88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnb2xkJTIwY2FyJTIwbG9nb3xlbnwwfHx8fDE3NzE2MTUzNzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold car logo"
     },
     {
       "id": "hero-car",
-      "description": "سيارة نظيفة ولامعة",
-      "imageUrl": "https://images.unsplash.com/photo-1587350855729-bab6beeac1ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjbGVhbiUyMGNhcnxlbnwwfHx8fDE3NzE1MzgxODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "clean car"
+      "description": "سيارة فاخرة نظيفة ولامعة في الظلام",
+      "imageUrl": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBjYXJ8ZW58MHx8fHwxNzcxNTQ1NjE4fDA&ixlib=rb-4.1.0&q=80&w=1920",
+      "imageHint": "luxury car"
     }
   ]
 }
