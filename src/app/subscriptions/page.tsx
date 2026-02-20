@@ -53,7 +53,7 @@ const PLANS = [
     id: "pro",
     name: "برق برو",
     price: "1,099",
-    originalPrice: "1,199",
+    originalPrice: "1,400",
     actualValue: "1,400+",
     description: "لأصحاب السيارات الفاخرة",
     icon: <Crown className="w-8 h-8 text-primary" />,
