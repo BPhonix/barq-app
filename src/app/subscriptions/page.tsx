@@ -33,7 +33,7 @@ const PLANS = [
     id: "plus",
     name: "برق بلس",
     price: "799",
-    originalPrice: "849",
+    originalPrice: "1050",
     actualValue: "1,050",
     description: "الباقة الأكثر توازناً وقوة",
     icon: <Zap className="w-8 h-8 text-slate-300" />,
