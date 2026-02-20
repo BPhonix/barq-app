@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
-import { Check, Zap, Shield, Crown, ArrowRight, Loader2 } from "lucide-react";
+import { Check, Zap, Shield, Crown, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 const PLANS = [
   {
     id: "bronze",
-    name: "الباقة البرونزية",
+    name: "العضوية البرونزية",
     price: "150",
     description: "مثالية للاستخدام الخفيف",
     icon: <Shield className="w-8 h-8 text-orange-400" />,
@@ -23,7 +23,7 @@ const PLANS = [
   },
   {
     id: "silver",
-    name: "الباقة الفضية",
+    name: "العضوية الفضية",
     price: "350",
     description: "الأكثر شيوعاً للعائلات",
     icon: <Zap className="w-8 h-8 text-slate-300" />,
@@ -34,7 +34,7 @@ const PLANS = [
   },
   {
     id: "gold",
-    name: "الباقة الذهبية",
+    name: "العضوية الذهبية",
     price: "600",
     description: "الرفاهية القصوى لسيارتك",
     icon: <Crown className="w-8 h-8 text-primary" />,
@@ -84,7 +84,7 @@ export default function SubscriptionsPage() {
 
       toast({
         title: "تم الاشتراك بنجاح!",
-        description: `أنت الآن مشترك في ${PLANS.find(p => p.id === planId)?.name}`,
+        description: `أنت الآن عضو في ${PLANS.find(p => p.id === planId)?.name}`,
       });
       router.push("/profile");
     } catch (error: any) {
@@ -105,15 +105,20 @@ export default function SubscriptionsPage() {
   return (
     <div className="min-h-screen p-6 md:p-12 bg-background space-y-12 max-w-7xl mx-auto text-right" dir="rtl">
       <div className="text-center space-y-4 max-w-2xl mx-auto">
-        <h1 className="text-4xl md:text-6xl font-black text-primary drop-shadow-sm">اشتراكات BARQ</h1>
-        <p className="text-xl text-muted-foreground font-medium italic">اختر الباقة المناسبة واجعل سيارتك تلمع دائماً</p>
+        <h1 className="text-4xl md:text-6xl font-black text-primary drop-shadow-[0_0_15px_rgba(255,215,0,0.3)]">عضوية برق الشهرية ⚡</h1>
+        <p className="text-2xl md:text-3xl text-foreground font-black italic tracking-wide">عربيتك دايمًا فابريكة</p>
+        <div className="flex justify-center gap-2 pt-2">
+           <Sparkles className="text-primary w-5 h-5 animate-pulse" />
+           <span className="text-muted-foreground font-bold">باقات حصرية تناسب احتياجاتك</span>
+           <Sparkles className="text-primary w-5 h-5 animate-pulse" />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
         {PLANS.map((plan) => (
           <Card 
             key={plan.id} 
-            className={`relative flex flex-col overflow-hidden border-2 transition-all duration-300 hover:scale-105 bg-card/40 backdrop-blur-md ${plan.border} ${plan.popular ? 'ring-2 ring-primary shadow-2xl' : ''}`}
+            className={`relative flex flex-col overflow-hidden border-2 transition-all duration-300 hover:scale-105 bg-card/40 backdrop-blur-md ${plan.border} ${plan.popular ? 'ring-2 ring-primary shadow-2xl gold-shadow' : ''}`}
           >
             {plan.popular && (
               <div className="absolute top-0 right-0 bg-primary text-background px-4 py-1 text-sm font-black rounded-bl-xl">الأكثر طلباً</div>
@@ -131,7 +136,7 @@ export default function SubscriptionsPage() {
             </CardHeader>
             <CardContent className="p-8 flex-1 space-y-4">
               {plan.features.map((feature, idx) => (
-                <div key={idx} className="flex items-center gap-3 text-foreground/90 font-medium">
+                <div key={idx} className="flex items-center gap-3 text-foreground/90 font-bold">
                   <Check className="w-5 h-5 text-primary shrink-0" />
                   <span>{feature}</span>
                 </div>
@@ -156,7 +161,7 @@ export default function SubscriptionsPage() {
       </div>
 
       <div className="text-center pt-8">
-        <Button variant="ghost" onClick={() => router.push("/")} className="gap-2 text-muted-foreground hover:text-primary">
+        <Button variant="ghost" onClick={() => router.push("/")} className="gap-2 text-muted-foreground hover:text-primary rounded-full font-black">
           <ArrowRight className="w-4 h-4" /> العودة للرئيسية
         </Button>
       </div>
