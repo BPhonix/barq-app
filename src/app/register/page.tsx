@@ -160,7 +160,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone" className="flex items-center gap-2 justify-end"><Phone className="w-4 h-4 text-primary" /> رقم الجوال</Label>
+              <Label htmlFor="phone" className="flex items-center gap-2 justify-end"><Phone className="w-4 h-4 text-primary" /> رقم الموبايل</Label>
               <Input id="phone" {...register("phone")} className="rounded-xl h-12 text-right" placeholder="01XXXXXXXX" />
               {errors.phone && <p className="text-destructive text-sm">{errors.phone.message}</p>}
             </div>
