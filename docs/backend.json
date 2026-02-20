@@ -1,10 +1,11 @@
+
 {
   "entities": {
     "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a registered user of the CarWash Booking App. Stores profile information linked to an external authentication system.",
+      "description": "Represents a registered user of the BARQ App. Stores profile information linked to an external authentication system.",
       "properties": {
         "id": {
           "type": "string",
@@ -12,7 +13,7 @@
         },
         "authId": {
           "type": "string",
-          "description": "Unique identifier from the external authentication system (e.g., Firebase Auth). (Relationship: External Auth 1:1 User)"
+          "description": "Unique identifier from the external authentication system (Firebase Auth)."
         },
         "fullName": {
           "type": "string",
@@ -30,10 +31,6 @@
         "carModel": {
           "type": "string",
           "description": "The model of the user's car."
-        },
-        "defaultLocationId": {
-          "type": "string",
-          "description": "Reference to the user's primary or default location. (Relationship: User 1:N Location)"
         },
         "createdAt": {
           "type": "string",
@@ -61,7 +58,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Location",
       "type": "object",
-      "description": "Represents a specific geographical location, potentially associated with a user and subject to AI verification.",
+      "description": "Represents a specific geographical location, potentially derived from GPS or AI verification.",
       "properties": {
         "id": {
           "type": "string",
@@ -69,27 +66,19 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who registered this location. (Relationship: User 1:N Location)"
+          "description": "Reference to the User who registered this location."
         },
         "addressText": {
           "type": "string",
-          "description": "The full address string as provided by the user or as parsed."
+          "description": "The full address string or GPS coordinates."
         },
-        "latitude": {
-          "type": "number",
-          "description": "The geographical latitude of the location, potentially derived from AI processing."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "The geographical longitude of the location, potentially derived from AI processing."
+        "isGPS": {
+          "type": "boolean",
+          "description": "Indicates if the location was captured via GPS sensors."
         },
         "verifiedByAI": {
           "type": "boolean",
           "description": "Indicates whether the AI location detection tool has verified this location's accuracy."
-        },
-        "verificationDetails": {
-          "type": "string",
-          "description": "Additional notes or details provided by the AI verification process regarding the location."
         },
         "createdAt": {
           "type": "string",
@@ -106,6 +95,7 @@
         "id",
         "userId",
         "addressText",
+        "isGPS",
         "verifiedByAI",
         "createdAt",
         "updatedAt"
@@ -123,28 +113,37 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who booked this appointment. (Relationship: User 1:N Appointment)"
+          "description": "Reference to the User who booked this appointment."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Denormalized user name for quick access."
+        },
+        "userPhone": {
+          "type": "string",
+          "description": "Denormalized user phone for direct contact."
         },
         "serviceLocationId": {
           "type": "string",
-          "description": "Reference to the Location where the car wash service will be performed. (Relationship: Location 1:N Appointment)"
+          "description": "Reference to the Location where the car wash service will be performed."
         },
         "appointmentDateTime": {
           "type": "string",
-          "description": "The exact date and time scheduled for the car wash appointment.",
+          "description": "The exact date and time scheduled.",
           "format": "date-time"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "The selected time slot for the appointment."
         },
         "carModelUsed": {
           "type": "string",
-          "description": "The car model specified for this particular appointment."
+          "description": "The car model specified for this appointment."
         },
         "status": {
           "type": "string",
-          "description": "The current status of the appointment (e.g., 'pending', 'confirmed', 'completed', 'cancelled')."
-        },
-        "bookingNotes": {
-          "type": "string",
-          "description": "Optional notes or special instructions for the booking."
+          "description": "The current status (pending, confirmed, completed, cancelled).",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
         },
         "createdAt": {
           "type": "string",
@@ -160,8 +159,8 @@
       "required": [
         "id",
         "userId",
-        "serviceLocationId",
         "appointmentDateTime",
+        "timeSlot",
         "carModelUsed",
         "status",
         "createdAt",
@@ -171,8 +170,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -184,13 +182,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores individual user profiles. The document ID (`{userId}`) must match the Firebase Authentication UID (`request.auth.uid`) for direct ownership. Includes denormalized 'authId' which should match the document ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the user."
-            }
-          ]
+          "description": "Stores individual user profiles."
         }
       },
       {
@@ -200,17 +192,7 @@
           "schema": {
             "$ref": "#/backend/entities/Location"
           },
-          "description": "Stores geographical locations associated with a specific user. Nested under the user's profile to establish clear ownership. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the owner user, matching the parent path segment."
-            },
-            {
-              "name": "locationId",
-              "description": "The unique identifier for a specific location."
-            }
-          ]
+          "description": "Stores geographical locations associated with a user."
         }
       },
       {
@@ -220,36 +202,10 @@
           "schema": {
             "$ref": "#/backend/entities/Appointment"
           },
-          "description": "Stores car wash appointments booked by a specific user. Nested under the user's profile. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique Firebase Authentication UID of the booking user, matching the parent path segment."
-            },
-            {
-              "name": "appointmentId",
-              "description": "The unique identifier for a specific appointment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{adminId}",
-        "definition": {
-          "entityName": "AdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/AdminRole"
-          },
-          "description": "A collection used for Database Access Control (DBAC) to define administrators. The existence of a document with the 'adminId' (Firebase Auth UID) grants administrative privileges. No schema is strictly required; documents can be empty.",
-          "params": [
-            {
-              "name": "adminId",
-              "description": "The unique Firebase Authentication UID of an administrator."
-            }
-          ]
+          "description": "Stores car wash appointments booked by a user."
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed following the core principles, especially Authorization Independence and Structural Segregation, to ensure security, scalability, and debuggability. All user-specific data (User profiles, Locations, Appointments) are nested under a top-level `/users/{userId}` collection. This leverages path-based ownership, where `{userId}` directly corresponds to the authenticated user's `uid` from Firebase Auth. This strategy inherently simplifies security rules by making access conditional on `request.auth.uid == userId` in the path.\n\n**Authorization Independence:**\nFor `Location` and `Appointment` entities, the `userId` field is explicitly included and denormalized within each document. For instance, a `Location` document under `/users/{userId}/locations/{locationId}` will have `resource.data.userId` equal to the `{userId}` in its path. This design eliminates the need for `get()` calls in security rules to check parent document ownership, which would otherwise break atomic operations (transactions/batches) and complicate rule debugging. All authorization checks can occur directly on the `request.auth.uid` against the path wildcards and the denormalized fields within the document (`resource.data.userId`).\n\n**QAPs (Rules are not Filters):**\n1.  **User-specific data (`/users/{userId}/locations`, `/users/{userId}/appointments`):** By nesting these collections directly under `/users/{userId}`, any `list` query issued by a user is inherently scoped to their own data. For example, a user querying `/users/their_uid/locations` will only see their own locations. The security rules will then simply verify that `request.auth.uid` matches the `{userId}` wildcard in the path, ensuring that users can only `list` their own respective data without needing server-side filtering. This perfectly aligns with the QAP principle, as the query itself already restricts the scope, and the rule confirms the user's authorization for that scope.\n2.  **Admin data (`/roles_admin/{adminId}`):** For administrative access (e.g., listing all users), a dedicated `/roles_admin/{adminId}` collection is introduced. The existence of a document with the requesting user's `uid` in this collection grants admin privileges. This allows for simple rules like `allow list: if exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))` for collections that require admin oversight (e.g., `/users`). This ensures that `list` operations for administrative purposes are explicitly authorized based on a separate, dedicated role collection, rather than trying to filter through public data.\n\n**Clarity of Intent:**\nThe structure clearly delineates data ownership and access patterns. The `status` field in `Appointment` provides explicit state modeling, enhancing predictability. Consistent naming like `{userId}`, `{locationId}`, and `{appointmentId}` makes the data hierarchy intuitive and directly maps to the entities."
+    "reasoning": "Data is hierarchically nested under users to enforce ownership and simplify security rules. Denormalized contact info in Appointments ensures the provider can act quickly without multi-document lookups."
   }
 }
