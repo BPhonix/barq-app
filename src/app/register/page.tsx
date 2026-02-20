@@ -15,8 +15,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { errorEmitter } from "@/firebase/error-emitter";
-import { FirestorePermissionError } from "@/firebase/errors";
 
 const registerSchema = z.object({
   name: z.string().min(2, "الاسم يجب أن يكون أكثر من حرفين"),
@@ -121,7 +119,7 @@ export default function RegisterPage() {
 
       toast({
         title: "تم التسجيل بنجاح",
-        description: "مرحباً بك في برق لغسيل السيارات!",
+        description: "مرحباً بك في BARQ لغسيل السيارات!",
       });
 
       router.push("/booking");
@@ -138,7 +136,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 bg-background relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 bg-background relative overflow-hidden text-right" dir="rtl">
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
       
@@ -150,33 +148,32 @@ export default function RegisterPage() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name" className="flex items-center gap-2"><User className="w-4 h-4 text-primary" /> الاسم بالكامل</Label>
-              <Input id="name" {...register("name")} className="rounded-xl h-12" placeholder="أدخل اسمك" />
+              <Label htmlFor="name" className="flex items-center gap-2 justify-end"><User className="w-4 h-4 text-primary" /> الاسم بالكامل</Label>
+              <Input id="name" {...register("name")} className="rounded-xl h-12 text-right" placeholder="أدخل اسمك" />
               {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-primary" /> البريد الإلكتروني</Label>
-              <Input id="email" type="email" {...register("email")} className="rounded-xl h-12" placeholder="example@mail.com" />
+              <Label htmlFor="email" className="flex items-center gap-2 justify-end"><Mail className="w-4 h-4 text-primary" /> البريد الإلكتروني</Label>
+              <Input id="email" type="email" {...register("email")} className="rounded-xl h-12 text-right" placeholder="example@mail.com" />
               {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone" className="flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> رقم الجوال</Label>
-              <Input id="phone" {...register("phone")} className="rounded-xl h-12" placeholder="05XXXXXXXX" />
+              <Label htmlFor="phone" className="flex items-center gap-2 justify-end"><Phone className="w-4 h-4 text-primary" /> رقم الجوال</Label>
+              <Input id="phone" {...register("phone")} className="rounded-xl h-12 text-right" placeholder="01XXXXXXXX" />
               {errors.phone && <p className="text-destructive text-sm">{errors.phone.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="carModel" className="flex items-center gap-2"><Car className="w-4 h-4 text-primary" /> موديل السيارة</Label>
-              <Input id="carModel" {...register("carModel")} className="rounded-xl h-12" placeholder="مثال: تويوتا كامري 2024" />
+              <Label htmlFor="carModel" className="flex items-center gap-2 justify-end"><Car className="w-4 h-4 text-primary" /> موديل السيارة</Label>
+              <Input id="carModel" {...register("carModel")} className="rounded-xl h-12 text-right" placeholder="مثال: تويوتا كامري 2024" />
               {errors.carModel && <p className="text-destructive text-sm">{errors.carModel.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="location" className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /> الموقع / العنوان</Label>
+              <Label htmlFor="location" className="flex items-center gap-2 justify-end"><MapPin className="w-4 h-4 text-primary" /> الموقع / العنوان</Label>
               <div className="flex gap-2">
-                <Input id="location" {...register("location")} className="rounded-xl h-12" placeholder="الحي، الشارع، المعلم" />
                 <Button 
                   type="button" 
                   variant="outline" 
@@ -186,6 +183,7 @@ export default function RegisterPage() {
                 >
                   {isLoading ? <Loader2 className="animate-spin" /> : "تحقق"}
                 </Button>
+                <Input id="location" {...register("location")} className="rounded-xl h-12 text-right flex-1" placeholder="الحي، الشارع، المعلم" />
               </div>
               {errors.location && <p className="text-destructive text-sm">{errors.location.message}</p>}
               
@@ -214,8 +212,8 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="flex items-center gap-2"><Lock className="w-4 h-4 text-primary" /> كلمة المرور</Label>
-              <Input id="password" type="password" {...register("password")} className="rounded-xl h-12" placeholder="••••••••" />
+              <Label htmlFor="password" className="flex items-center gap-2 justify-end"><Lock className="w-4 h-4 text-primary" /> كلمة المرور</Label>
+              <Input id="password" type="password" {...register("password")} className="rounded-xl h-12 text-right" placeholder="••••••••" />
               {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
             </div>
 
