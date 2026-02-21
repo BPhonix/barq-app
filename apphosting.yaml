@@ -6,3 +6,7 @@ runConfig:
 env:
   - variable: NODE_ENV
     value: production
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "studio-6325963693-c3152"
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyDAKaG10gX0zYbIXCjDsrdb30vSuShhmFk"
