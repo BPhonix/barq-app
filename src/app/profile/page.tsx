@@ -57,9 +57,6 @@ export default function ProfilePage() {
       case 'lite': return 'برق لايت';
       case 'plus': return 'برق بلس';
       case 'pro': return 'برق برو';
-      case 'bronze': return 'العضوية البرونزية';
-      case 'silver': return 'العضوية الفضية';
-      case 'gold': return 'العضوية الذهبية';
       default: return 'بدون اشتراك';
     }
   };
@@ -120,9 +117,9 @@ export default function ProfilePage() {
           {/* Subscription Status */}
           <Card className={`border-none shadow-xl round-aesthetic overflow-hidden transition-all ${userData?.subscription?.status === 'active' ? 'bg-primary/10 border border-primary/30' : 'bg-card'}`}>
             <CardContent className="p-8 space-y-6">
-              <div className="flex items-center gap-3">
-                 <Crown className={`w-8 h-8 ${userData?.subscription?.status === 'active' ? 'text-primary' : 'text-muted-foreground'}`} />
+              <div className="flex items-center gap-3 justify-end">
                  <h3 className="text-xl font-black">حالة الاشتراك</h3>
+                 <Crown className={`w-8 h-8 ${userData?.subscription?.status === 'active' ? 'text-primary' : 'text-muted-foreground'}`} />
               </div>
               
               <div className="space-y-2">
@@ -155,7 +152,7 @@ export default function ProfilePage() {
                 <p className="text-muted-foreground italic font-medium">تاريخ مواعيدك مع BARQ</p>
              </div>
              <Link href="/booking">
-                <Button className="rounded-full px-8 h-12 font-black gold-shadow">حجز جديد</Button>
+                <Button className="rounded-full px-8 h-12 font-black gold-shadow text-background bg-primary">حجز جديد</Button>
              </Link>
           </div>
 
@@ -187,8 +184,12 @@ export default function ProfilePage() {
                                <span>{app.timeSlot}</span>
                                <Clock className="w-5 h-5" />
                             </div>
+                            <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground pt-2">
+                               <span>{app.addressText}</span>
+                               <MapPin className="w-4 h-4 text-primary" />
+                            </div>
                          </div>
-                         <div className="flex items-center gap-6">
+                         <div className="flex flex-col justify-center items-start gap-4">
                             <div className={`px-6 py-2 rounded-full text-sm font-black flex items-center gap-2 ${app.status === 'pending' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' : 'bg-green-500/10 text-green-500 border border-green-500/20'}`}>
                                {app.status === 'pending' ? 'بانتظار التأكيد' : 'تم التأكيد'}
                                {app.status === 'pending' ? <Clock className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
