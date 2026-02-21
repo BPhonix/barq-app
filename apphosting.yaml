@@ -1,7 +1,12 @@
-# Settings to manage and configure a Firebase App Hosting backend.
-# https://firebase.google.com/docs/app-hosting/configure
+# إعدادات استضافة تطبيقات Firebase (App Hosting)
+# لمزيد من المعلومات: https://firebase.google.com/docs/app-hosting/configure
 
 runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
+  # عدد النسخ المشغلة (Instances) للتحكم في الأداء والتكلفة
   maxInstances: 1
+  # ذاكرة التشغيل المخصصة
+  memory: 512Mi
+
+env:
+  - variable: NODE_ENV
+    value: production
