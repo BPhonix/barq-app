@@ -1,5 +1,16 @@
-# Firebase Studio
+# BARQ Car Wash App ⚡
 
-This is a NextJS starter in Firebase Studio.
+تطبيق BARQ لغسيل السيارات - نظافة واحترافية تصلك لباب بيتك.
 
-To get started, take a look at src/app/page.tsx.
+## التقنيات المستخدمة
+- Next.js 15 (App Router)
+- Firebase (Auth, Firestore, App Hosting)
+- Tailwind CSS & ShadCN UI
+- Genkit AI (Location Validation)
+
+## كيفية التشغيل محلياً
+1. `npm install`
+2. `npm run dev`
+
+## النشر
+هذا المشروع مهيأ للنشر التلقائي عبر **Firebase App Hosting** عند الدفع (Push) إلى مستودع GitHub.
