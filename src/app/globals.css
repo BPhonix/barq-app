@@ -10,7 +10,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 6%;
     --popover-foreground: 210 40% 98%;
-    --primary: 45 93% 47%; /* Golden Lightning */
+    --primary: 45 93% 47%;
     --primary-foreground: 222 47% 4%;
     --secondary: 222 47% 12%;
     --secondary-foreground: 210 40% 98%;
@@ -48,10 +48,6 @@
 
 .gold-shadow {
   box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
-}
-
-.gold-gradient {
-  background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%);
 }
 
 h1, h2, h3, h4, h5, h6 {
