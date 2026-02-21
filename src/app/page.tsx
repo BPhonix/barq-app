@@ -13,7 +13,6 @@ export default function Home() {
   const { user, isUserLoading } = useUser();
 
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-car');
-  const logoImage = PlaceHolderImages.find(img => img.id === 'logo');
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -58,7 +57,6 @@ export default function Home() {
                 priority
               />
             )}
-            {/* Cinematic Gradients */}
             <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/80 to-background"></div>
             <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-background"></div>
           </div>
@@ -113,9 +111,6 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="py-20 bg-card border-t border-white/5 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5 pointer-events-none">
-           {heroImage?.imageUrl && <Image src={heroImage.imageUrl} alt="Watermark" fill className="object-cover grayscale" />}
-        </div>
         <div className="max-w-6xl mx-auto px-6 flex flex-col items-center space-y-10 relative z-10">
           <div className="flex items-center gap-3">
              <div className="w-12 h-12 rounded-xl border border-primary/20 bg-primary/5 flex items-center justify-center">

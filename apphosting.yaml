@@ -1,6 +1,8 @@
+
 runConfig:
   maxInstances: 2
   memory: 512Mi
+  timeoutSeconds: 60
 
 env:
   - variable: NODE_ENV
