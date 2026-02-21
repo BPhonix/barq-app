@@ -1,13 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * قواعد أمان BARQ:
-     * تضمن هذه القواعد أن كل مستخدم يمكنه الوصول فقط إلى ملفه الشخصي وحجوزاته الخاصة.
-     */
-
-    // وظائف مساعدة
+    // وظائف مساعدة للتحقق من الهوية
     function isSignedIn() {
       return request.auth != null;
     }
@@ -16,20 +10,25 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // قواعد مجموعة المستخدمين
+    // قواعد الوصول لمجموعة المستخدمين
     match /users/{userId} {
+      // يسمح للمستخدم بإنشاء ملفه الشخصي وقراءته وتعديله إذا كان هو المالك
       allow get, create, update: if isOwner(userId);
       
-      // قواعد الحجوزات داخل ملف المستخدم
+      // يسمح بالوصول للحجوزات فقط لصاحب الحساب
       match /appointments/{appointmentId} {
-        allow read, create: if isOwner(userId);
-        allow update, delete: if isOwner(userId);
+        allow read, write: if isOwner(userId);
       }
       
-      // قواعد المواقع المسجلة
+      // يسمح بالوصول للمواقع المسجلة فقط لصاحب الحساب
       match /locations/{locationId} {
         allow read, write: if isOwner(userId);
       }
+    }
+    
+    // تأمين باقي قاعدة البيانات بشكل افتراضي
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
